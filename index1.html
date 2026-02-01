@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Lab | Exact & Non-Exact Equations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+
+
+    <style>
+        body { background: #f0f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .tab-content { display: none; }
+        .active-content { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .glass-card { background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .nav-btn { transition: all 0.3s; border: 1px solid #e2e8f0; }
+        .nav-btn:hover { transform: translateY(-2px); background: #3b82f6; color: white; }
+        .active-btn { background: #3b82f6 !important; color: white !important; font-weight: bold; }
+        .math-box { border-left: 5px solid #3b82f6; background: #eff6ff; padding: 15px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+		/* Quiz result highlighting */
+.correct-option {
+    background-color: #dcfce7;   /* light green */
+    border: 2px solid #22c55e;   /* green border */
+    border-radius: 6px;
+    padding: 6px;
+}
+
+.wrong-option {
+    background-color: #fee2e2;   /* light red */
+    border: 2px solid #ef4444;   /* red border */
+    border-radius: 6px;
+    padding: 6px;
+}
+
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+   <header class="text-center mb-12 relative">
+    <div class="inline-flex items-center justify-center gap-4 mb-3">
+        <div class="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
+            <i class="fas fa-flask text-white text-2xl"></i>
+        </div>
+        <h1 class="text-4xl font-extrabold text-slate-800">
+            Virtual Lab on Exact & Non-Exact Equations
+        </h1>
+    </div>
+
+    <p class="text-slate-500 max-w-2xl mx-auto">
+        An interactive virtual laboratory for understanding and solving
+        Exact and Non-Exact Differential Equations
+    </p>
+
+    <!-- Decorative divider -->
+    <div class="mt-6 flex justify-center">
+        <span class="w-24 h-1 bg-blue-500 rounded-full"></span>
+    </div>
+</header>
+
+    <div class="flex flex-wrap justify-center gap-3 mb-8">
+        <button onclick="showTab('aim')" id="btn-aim"
+ class="nav-btn px-6 py-2 rounded-full active-btn">
+ <i class="fas fa-bullseye mr-2"></i>Aim
+</button>
+
+<button onclick="showTab('theory')" id="btn-theory"
+ class="nav-btn px-6 py-2 rounded-full">
+ <i class="fas fa-book mr-2"></i>Theory
+</button>
+
+<button onclick="showTab('pretest')" id="btn-pretest"
+ class="nav-btn px-6 py-2 rounded-full">
+ <i class="fas fa-clipboard-list mr-2"></i>Pretest
+</button>
+
+<button onclick="showTab('simulation')" id="btn-simulation"
+ class="nav-btn px-6 py-2 rounded-full">
+ <i class="fas fa-calculator mr-2"></i>Simulation
+</button>
+
+<button onclick="showTab('posttest')" id="btn-posttest"
+ class="nav-btn px-6 py-2 rounded-full">
+ <i class="fas fa-pen mr-2"></i>Posttest
+</button>
+
+<button onclick="showTab('contributors')" id="btn-contributors"
+ class="nav-btn px-6 py-2 rounded-full">
+ <i class="fas fa-users mr-2"></i>Contributors
+</button>
+
+<button onclick="showTab('feedback')" id="btn-feedback"
+ class="nav-btn px-6 py-2 rounded-full">
+ <i class="fas fa-comment-dots mr-2"></i>Feedback
+</button>
+
+    </div>
+
+    <main class="max-w-5xl mx-auto glass-card p-8 min-h-[500px]">
+
+        <section id="aim" class="tab-content active-content">
+            <h2 class="text-2xl font-bold mb-6 text-blue-700 border-b pb-2">Our Objective</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                    <h3 class="font-bold text-blue-800 mb-3"><i class="fas fa-bullseye mr-2"></i> Main Goal</h3>
+                    <p class="text-slate-700">This virtual lab helps you understand exact and non-exact differential equations through interactive learning and real-time computation.</p>
+                </div>
+                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
+                    <h3 class="font-bold text-green-800 mb-3"><i class="fas fa-list-check mr-2"></i> Learning Objectives</h3>
+                    <ul class="space-y-2 text-slate-700">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+    <div class="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
+        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+        <p>Understand the difference between exact and non-exact differential equations</p>
+    </div>
+
+    <div class="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
+        <i class="fas fa-search text-blue-500 text-xl mt-1"></i>
+        <p>Learn to identify exact differential equations</p>
+    </div>
+
+    <div class="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
+        <i class="fas fa-square-root-variable text-purple-500 text-xl mt-1"></i>
+        <p>Master the method of solving exact differential equations</p>
+    </div>
+
+    <div class="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
+        <i class="fas fa-sync-alt text-orange-500 text-xl mt-1"></i>
+        <p>Reduce non-exact into exact equations using integrating factors</p>
+    </div>
+
+    <div class="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm col-span-full">
+        <i class="fas fa-lightbulb text-yellow-500 text-xl mt-1"></i>
+        <p>Apply these methods to solve real-world mathematical problems</p>
+    </div>
+</div>
+
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="theory" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6 text-blue-700 border-b pb-2">Theory & Methodology</h2>
+            
+            <div class="space-y-6">
+                <div class="math-box">
+                   <h3 class="font-bold text-lg text-blue-800 flex items-center gap-2">
+    <i class="fas fa-equals text-blue-600"></i>
+    Exact Differential Equations
+</h3>
+                    <p>Form: M(x,y)dx + N(x,y)dy =0</p>
+                    <p class="font-semibold text-red-600 mt-2">Condition: ∂M/∂y = ∂N/∂x</p>
+                    <p class="text-sm italic text-gray-600">Example: (2xy + y³)dx + (x² + 3xy²)dy = 0</p>
+                </div>
+
+                <div class="p-5 bg-yellow-50 rounded-lg border border-yellow-200">
+     <h3 class="font-bold text-yellow-800 flex items-center gap-2">
+    <i class="fas fa-function"></i>
+    General Solution
+</h3>
+
+
+                    <p>∫terms of M(treating y as constant)dx + ∫(terms of N not containing x)dy = C</p>
+                    <p class="font-mono mt-2">Result: F(x,y) = C</p>
+                </div>
+
+                <div class="math-box" style="border-left-color: #10b981; background: #f0fdf4;">
+                    <h3 class="font-bold text-lg text-green-800 flex items-center gap-2">
+    <i class="fas fa-random"></i>
+    Non-Exact Equations & Integrating Factors
+</h3>
+
+                    <p class="mb-2">If ∂M/∂y ≠ ∂N/∂x, use these rules to find IF:</p>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-white p-3 rounded shadow-sm border">
+                            <strong>Rule 1: If the equation is homogeneous </strong>
+							<br>
+							<strong>and xM+yN ≠0 then:</strong><br>
+                            IF = 1/(xM+yN)
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm border">
+                            <strong>Rule 2:If the equation is of type yf1(x,y)dx + xf2(x,y)dy=0</strong><br>
+							<strong>and xM-yN ≠0 then:</strong><br>
+                            IF= 1/(xM-yN)
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm border">
+                            <strong>Rule 3: If (∂M/∂y - ∂N/∂x)/N is a function of x only:</strong><br>
+							<strong>i.e if (∂M/∂y - ∂N/∂x)/N=f(x)</strong><br>
+                            IF= e^∫f(x)dx
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm border">
+                            <strong>Rule 4: If (∂N/∂y - ∂M/∂x)/M is a function of y only:
+							</strong><br> <strong>i.e if (∂N/∂x - ∂M/∂y)/M=f(y)</strong><br>
+                            IF= e^∫f(y)dy
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pretest" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6 text-blue-700">Pretest Assessment</h2>
+			
+            <div id="pretest-quiz" class="space-y-6">
+                <div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">1. What is the condition for a differential equation Mdx + Ndy = 0 to be exact?</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q1" value="0" data-correct="false" class="mr-2"> ∂M/∂x = ∂N/∂y</label>
+                        <label class="block"><input type="radio" name="q1" value="1" data-correct="true"class="mr-2"> ∂M/∂y = ∂N/∂x</label>
+                        <label class="block"><input type="radio" name="q1" value="0" data-correct="false" class="mr-2"> M = N</label>
+						<label class="block"><input type="radio" name="q1" value="0" data-correct="false" class="mr-2"> ∂M/∂x = ∂N/∂y = 0</label>
+                    </div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">2. Which of the following is an exact differential equation?</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q2" value="0" data-correct="false" class="mr-2"> (2x + y)dx + (x + 2y)dy = 0</label>
+                        <label class="block"><input type="radio" name="q2" value="0" data-correct="false" class="mr-2"> 
+(x² + y)dx + (x - y²)dy = 0</label>
+						 <label class="block"><input type="radio" name="q2" value="1" data-correct="true" class="mr-2"> 
+(y²)dx + (2xy)dy = 0</label>
+						  <label class="block"><input type="radio" name="q2" value="0" data-correct="false" class="mr-2"> (sin y)dx + (cos x)dy = 0</label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">3
+Which of the following is an exact differential equation?</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q3" value="0" data-correct="false" class="mr-2"> (2x + y)dx + (x + 2y)dy = 0</label>
+                        <label class="block"><input type="radio" name="q3" value="0" data-correct="false" class="mr-2">(x² + y)dx + (x - y²)dy = 0 </label>
+                        <label class="block"><input type="radio" name="q3" value="1" data-correct="true" class="mr-2">(y²)dx + (2xy)dy = 0 </label>
+						<label class="block"><input type="radio" name="q3" value="0" data-correct="false" class="mr-2"> 
+(sin y)dx + (cos x)dy = 0</label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">4
+A non-exact differential equation can be converted into an exact one by using</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q4" value="0" data-correct="false" class="mr-2">General solution </label>
+                        <label class="block"><input type="radio" name="q4" value="0" data-correct="false" class="mr-2">Complementary function </label>
+                        <label class="block"><input type="radio" name="q4" value="0" data-correct="false" class="mr-2">Particular solution </label>
+						<label class="block"><input type="radio" name="q4" value="1" data-correct="true" class="mr-2">Integrating factor </label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">5
+An exact differential equation represents</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q5" value="1" data-correct="true" class="mr-2">A family of curves </label>
+                        <label class="block"><input type="radio" name="q5" value="0" data-correct="false" class="mr-2">A point </label>
+                        <label class="block"><input type="radio" name="q5" value="0" data-correct="false" class="mr-2">A straight line only </label>
+						<label class="block"><input type="radio" name="q5" value="0" data-correct="false" class="mr-2">No solution </label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">6
+If a differential equation is exact, then</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q6" value="0" data-correct="false" class="mr-2">Integrating factor is always needed </label>
+                        <label class="block"><input type="radio" name="q6" value="0" data-correct="false" class="mr-2">Solution cannot be found </label>
+                        <label class="block"><input type="radio" name="q6" value="1" data-correct="true" class="mr-2">
+Direct integration is possible </label>
+						<label class="block"><input type="radio" name="q6" value="0" data-correct="false" class="mr-2">Order increases </label>
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-4">
+    <button onclick="calculateScore('pretest')" 
+        class="bg-blue-600 text-white px-8 py-2 rounded-lg hover:bg-blue-700">
+        Submit Test
+    </button>
+
+    <button onclick="resetQuiz('pretest')" 
+        class="bg-gray-500 text-white px-8 py-2 rounded-lg hover:bg-gray-600">
+        Retest
+    </button>
+</div>
+
+                <div id="pretest-result" class="mt-4 text-xl font-bold text-blue-600"></div>
+            </div>
+        </section>
+
+        <section id="simulation" class="tab-content">
+            <h2 class="text-2xl font-bold mb-4 text-blue-700">Equation Solver (Polynomials)</h2>
+            <div class="bg-slate-100 p-6 rounded-xl border-2 border-dashed border-slate-300">
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+				
+                    <div>
+                        <label class="block text-sm font-bold mb-1">M(x,y)</label>
+                        <input type="text" id="m-input" placeholder="e.g., 2*x*y + y^3" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">N(x,y)</label>
+                        <input type="text" id="n-input" placeholder="e.g., x^2 + 3*x*y^2" class="w-full p-2 border rounded">
+                    </div>
+                </div>
+                <button onclick="solveEquation()" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 shadow-lg">SOLVE STEP-BY-STEP</button>
+                
+                <div id="solver-output" class="mt-6 hidden bg-white p-6 border rounded-lg">
+                    <h3 class="font-bold border-bottom mb-4">Solution Steps:</h3>
+                    <div id="steps-container" class="space-y-3 text-slate-700"></div>
+                </div>
+            </div>
+        </section>
+        <section id="posttest" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6 text-blue-700">Posttest Assessment</h2>
+            <div id="posttest-quiz" class="space-y-6">
+                <div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">1.Solution of non-exact differential equation (1 + xy)ydx + (1 - xy)xdy = 0 integrating 1/(x²y²) is </p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q1" value="0" data-correct="false" class="mr-2">2/(xy) - log(x/y) = C </label>
+                        <label class="block"><input type="radio" name="q1" value="0" data-correct="false" class="mr-2"> -1/(xy) + log(y/x) = C</label>
+                        <label class="block"><input type="radio" name="q1" value="1" data-correct="true" class="mr-2">-1/(xy) + log(x/y) = C </label>
+						<label class="block"><input type="radio" name="q1" value="0" data-correct="false" class="mr-2">
+-2/(x³y) + log(x/y) = C </label>
+                    </div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">2.Solution of non-differential equation (2 + x²y²)ydx + (2 - 2x²y²)xdy = 0 with integrating factor 1/(x³y³) is</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q2" value="0" data-correct="false" class="mr-2">
+log(x/(y²)) - 1/(x²y²) = C </label>
+                        <label class="block"><input type="radio" name="q2" value="1" data-correct="true" class="mr-2">log(x/(y²)) + 1/(x²y²) = C </label>
+						 <label class="block"><input type="radio" name="q2" value="0" data-correct="false" class="mr-2">log((y²)/x) - 1/(x²y²) = C </label>
+						  <label class="block"><input type="radio" name="q2" value="0" data-correct="false" class="mr-2">log(x) - 1/(x²y²) = C</label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">3.Solution of non-exact differential equation y(2xy + e^x)dx - e^xdy = 0 with integrating factor 1/(y²) is</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q3" value="0" data-correct="false" class="mr-2">x² + (e^x)/y - e^xlog(y) = C</label>
+                        <label class="block"><input type="radio" name="q3" value="1" data-correct="true" class="mr-2">x² + (e^x)/y = C</label>
+                        <label class="block"><input type="radio" name="q3" value="0" data-correct="false" class="mr-2">x² + (2e^x)/y = C</label>
+						<label class="block"><input type="radio" name="q3" value="0" data-correct="false" class="mr-2">
+x² - (e^x)/y = C </label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">4.Solution of exact differential equation (xe^x - 2mxy²) dx + (2mx²y) dy = 0 with integrating 1/(x⁴) is</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q4" value="0" data-correct="false" class="mr-2">e^x + (6my²)/(x⁴) = C </label>
+                        <label class="block"><input type="radio" name="q4" value="0" data-correct="false" class="mr-2">e^x + (2my²)/(x²) = C </label>
+                        <label class="block"><input type="radio" name="q4" value="0" data-correct="false" class="mr-2">e^x + (y²)/(x²) = C </label>
+						<label class="block"><input type="radio" name="q4" value="1" data-correct="true" class="mr-2">e^x + (my²)/(x²) = C</label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">5.Integrating factor for differential equation (y + (y³)/3 + (x²)/2)dx + ((x + xy²)/4)dy = 0</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q5" value="0" data-correct="false" class="mr-2">
+1/x </label>
+                        <label class="block"><input type="radio" name="q5" value="0" data-correct="false" class="mr-2">
+x³ </label>
+                        <label class="block"><input type="radio" name="q5" value="0" data-correct="false" class="mr-2">
+x² </label>
+						<label class="block"><input type="radio" name="q5" value="1" data-correct="true" class="mr-2">
+1/(x³) </label>
+                    </div>
+                </div>
+				<div class="p-4 bg-slate-50 rounded-lg border">
+                    <p class="font-semibold mb-3">6.Integrating factor for differential equation (2x log x - xy) dy + (2y)dx = 0 is</p>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="q6" value="1" data-correct="true" class="mr-2">1/x </label>
+                        <label class="block"><input type="radio" name="q6" value="0" data-correct="false" class="mr-2">1/(x²y²) </label>
+                        <label class="block"><input type="radio" name="q6" value="0" data-correct="false" class="mr-2">1/(x²) </label>
+						<label class="block"><input type="radio" name="q6" value="0" data-correct="false" class="mr-2">1/y </label>
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-4">
+    <button onclick="calculateScore('posttest')" 
+        class="bg-blue-600 text-white px-8 py-2 rounded-lg hover:bg-blue-700">
+        Submit Test
+    </button>
+
+    <button onclick="resetQuiz('posttest')" 
+        class="bg-gray-500 text-white px-8 py-2 rounded-lg hover:bg-gray-600">
+        Retest
+    </button>
+</div>
+
+                <div id="posttest-result" class="mt-4 text-xl font-bold text-blue-600"></div>
+            </div>
+        </section>
+
+        <section id="contributors" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6 text-blue-700">Our Team</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 text-center border rounded-xl hover:shadow-md transition">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user-tie text-3xl text-blue-600"></i>
+                    </div>
+                    <h3 class="font-bold">Krutika Ambekar</h3>
+                    <p class="text-sm text-slate-500">Student Of PCCOE</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="feedback" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6 text-blue-700">Feedback Form</h2>
+            <form class="space-y-4 max-w-lg mx-auto">
+                <input type="text" placeholder="Your Name" class="w-full p-3 border rounded-lg">
+                <select class="w-full p-3 border rounded-lg">
+                    <option>How was the Simulation?</option>
+                    <option>Excellent</option>
+                    <option>Good</option>
+                    <option>Average</option>
+                </select>
+                <textarea placeholder="Your comments..." class="w-full p-3 border rounded-lg h-32"></textarea>
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-800">Submit Feedback</button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer class="mt-12 text-center text-slate-400 text-sm">
+        &copy; 2026 Virtual Lab Development Team. All rights reserved.
+    </footer>
+
+    <script>
+        function showTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active-content');
+            });
+            // Show selected content
+            document.getElementById(tabId).classList.add('active-content');
+            // Update button styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-btn');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active-btn');
+        }
+
+       /* function calculateScore(type) {
+            let score = 0;
+            // Simplified logic for example: Checks if radio button values are "1" (correct)
+            const quiz = document.getElementById(type + '-quiz');
+            const inputs = quiz.querySelectorAll('input[type="radio"]:checked');
+            inputs.forEach(input => {
+                if(input.value === "1") score++;
+            });
+            document.getElementById(type + '-result').innerText = `Your Score: ${score} / ${quiz.querySelectorAll('.p-4').length}`;
+        }*/
+		function calculateScore(type) {
+    let score = 0;
+
+    const quiz = document.getElementById(type + "-quiz");
+    const questions = quiz.querySelectorAll(".p-4");
+
+    questions.forEach(question => {
+        const labels = question.querySelectorAll("label");
+
+        labels.forEach(label => {
+            const input = label.querySelector("input");
+
+            // reset styles
+            label.classList.remove("correct-option", "wrong-option");
+
+            // mark correct option
+            if (input.dataset.correct === "true") {
+                label.classList.add("correct-option");
+            }
+
+            // mark wrong selected option
+            if (input.checked && input.dataset.correct === "false") {
+                label.classList.remove("correct-option");
+                label.classList.add("wrong-option");
+            }
+
+            // scoring
+            if (input.checked && input.dataset.correct === "true") {
+                score++;
+            }
+
+            // disable after submit
+            input.disabled = true;
+        });
+    });
+
+    document.getElementById(type + "-result").innerText =
+        `Your Score: ${score} / ${questions.length}`;
+}
+function resetQuiz(type) {
+    const quiz = document.getElementById(type + "-quiz");
+    const questions = quiz.querySelectorAll(".p-4");
+
+    questions.forEach(question => {
+        const labels = question.querySelectorAll("label");
+
+        labels.forEach(label => {
+            const input = label.querySelector("input");
+
+            // Remove highlights
+            label.classList.remove("correct-option", "wrong-option");
+
+            // Reset radio buttons
+            input.checked = false;
+            input.disabled = false;
+        });
+    });
+
+    // Clear score
+    document.getElementById(type + "-result").innerText = "";
+}
+
+    let pyodideReady = false;
+let pyodide = null;
+
+async function loadPython() {
+    pyodide = await loadPyodide();
+    await pyodide.loadPackage("sympy");
+    pyodideReady = true;
+    console.log("Pyodide + SymPy loaded");
+}
+
+loadPython();
+async function solveEquation() {
+    if (!pyodideReady) {
+        alert("Python engine is still loading. Please wait.");
+        return;
+    }
+
+    const m = document.getElementById("m-input").value;
+    const n = document.getElementById("n-input").value;
+    const stepsDiv = document.getElementById("steps-container");
+
+    stepsDiv.innerHTML = "<em>Solving using Python (SymPy)...</em>";
+
+    const pythonCode = `
+from sympy import symbols, diff, integrate, simplify, exp
+
+x, y = symbols('x y')
+
+from sympy import sympify
+
+M = sympify("""${m}""")
+N = sympify("""${n}""")
+
+steps = []
+steps.append(f"M(x,y) = {M}")
+steps.append(f"N(x,y) = {N}")
+
+dM_dy = diff(M, y)
+dN_dx = diff(N, x)
+
+steps.append(f"∂M/∂y = {dM_dy}")
+steps.append(f"∂N/∂x = {dN_dx}")
+
+# -------- EXACT CHECK --------
+if simplify(dM_dy - dN_dx) == 0:
+    steps.append("Equation is EXACT")
+
+    phi = integrate(M, x)
+    g = integrate(N - diff(phi, y), y)
+    solution = simplify(phi + g)
+
+    steps.append(f"General Solution: {solution} = C")
+
+else:
+    steps.append("Equation is NON-EXACT")
+    IF = None
+
+    # -------- RULE 1 --------
+    fx = simplify((dM_dy - dN_dx)/N)
+    if fx.has(x) and not fx.has(y):
+        IF = exp(integrate(fx, x))
+        steps.append("Using Rule 1: IF = e^{∫f(x)dx}")
+
+    # -------- RULE 2 --------
+    fy = simplify((dN_dx - dM_dy)/M)
+    if IF is None and fy.has(y) and not fy.has(x):
+        IF = exp(integrate(fy, y))
+        steps.append("Using Rule 2: IF = e^{∫f(y)dy}")
+
+    # -------- RULE 3 (Homogeneous) --------
+    if IF is None:
+        H = simplify(x*M + y*N)
+        if H != 0:
+            IF = 1/H
+            steps.append("Using Rule 3: IF = 1/(xM + yN)")
+
+    # -------- RULE 4 --------
+    if IF is None:
+        H2 = simplify(x*M - y*N)
+        if H2 != 0:
+            IF = 1/H2
+            steps.append("Using Rule 4: IF = 1/(xM - yN)")
+
+    if IF is None:
+        steps.append("Integrating factor could not be determined.")
+    else:
+        steps.append(f"Integrating Factor = {IF}")
+
+        # Make equation exact
+        M1 = simplify(M * IF)
+        N1 = simplify(N * IF)
+
+        steps.append(f"New M = {M1}")
+        steps.append(f"New N = {N1}")
+        steps.append("Equation is now EXACT")
+
+        phi = integrate(M1, x)
+        g = integrate(N1 - diff(phi, y), y)
+        solution = simplify(phi + g)
+
+        steps.append(f"General Solution: {solution} = C")
+
+steps
+`;
+
+    const result = await pyodide.runPythonAsync(pythonCode);
+
+    stepsDiv.innerHTML = "";
+    result.forEach((s, i) => {
+        stepsDiv.innerHTML += `
+        <div class="p-3 bg-slate-50 border-l-4 border-blue-500">
+            <strong>Step ${i + 1}:</strong> ${s}
+        </div>`;
+    });
+}
+
+
+
+
+    </script>
+</body>
+</html>
+
